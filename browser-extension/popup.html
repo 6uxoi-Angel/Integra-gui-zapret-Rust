@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integra</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" width="36" height="36" alt="">
+    <h1>Integra</h1><span id="version"></span>
+    <button class="icon" id="refresh" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6v5h-5M20 11a8 8 0 1 0-1.6 6.1"/></svg>
+    </button>
+  </header>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <form id="pair" hidden>
+    <h2 data-text="pairTitle"></h2>
+    <p data-text="hint"></p>
+    <label for="code" data-text="pairLabel"></label>
+    <div class="row">
+      <input id="code" type="text" inputmode="numeric" placeholder="000 000" autocomplete="one-time-code" required>
+      <button id="connect" class="primary" data-text="connect"></button>
+    </div>
+    <details id="settings">
+      <summary data-text="portSettings"></summary>
+      <div class="row">
+        <label for="port" data-text="port"></label>
+        <input id="port" type="number" min="1024" max="65535" step="1" value="8765" required>
+        <button id="check" type="button" data-text="check"></button>
+      </div>
+    </details>
+  </form>
+  <main id="dashboard" hidden>
+    <section class="summary">
+      <div class="row">
+        <label for="profile" data-text="profile"></label>
+        <select id="profile"></select>
+      </div>
+      <div class="row status">
+        <span id="running"></span>
+        <strong id="strategy"></strong>
+      </div>
+      <div class="counts" id="counts"></div>
+    </section>
+    <section id="editor">
+      <label data-text="domain" for="domain"></label>
+      <input id="domain" type="text" spellcheck="false" autocomplete="off" placeholder="example.com" dir="ltr">
+      <div id="membership" aria-live="polite"></div>
+      <div class="row actions">
+        <button id="add" class="primary" data-text="bypass"></button>
+        <button id="exclude" data-text="exclude"></button>
+        <button id="remove" data-text="remove"></button>
+      </div>
+      <button id="capture" class="line">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6M11 6l1-1a5 5 0 0 1 7 7l-2 2M7 10l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+        <span data-text="capture"></span><span aria-hidden="true">→</span>
+      </button>
+    </section>
+    <section id="review" hidden>
+      <div class="row">
+        <label for="mode" data-text="sendTo"></label>
+        <select id="mode">
+          <option value="bypass" data-text="bypass"></option>
+          <option value="exclude" data-text="exclude"></option>
+        </select>
+      </div>
+      <div class="row selection">
+        <input type="checkbox" id="all"><label for="all" id="selected"></label>
+      </div>
+      <div id="domains"></div>
+      <div class="row actions">
+        <button id="cancel" data-text="cancel"></button>
+        <button class="primary" id="apply" data-text="confirm"></button>
+      </div>
+    </section>
+    <footer><span id="connection"></span><button class="text" id="disconnect" data-text="disconnect"></button></footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

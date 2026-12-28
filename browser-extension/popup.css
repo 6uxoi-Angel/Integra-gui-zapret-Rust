@@ -1,0 +1,73 @@
+:root {
+  --bg:#0c0c0d; --paper:#f7f6f3; --muted:#adaeb4; --rule:#303034; --red:#ff5450; --ok:#89d7aa;
+  font:14px/1.42 "Segoe UI",system-ui,sans-serif; color:var(--paper); background:var(--bg);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{width:520px}
+body{width:100%;margin:0;padding:0 24px;max-height:596px;overflow-y:auto;scrollbar-width:thin}
+h1,h2,p{margin:0}
+header,.row,footer,.line,.counts,.choice{display:flex;align-items:center;gap:8px}
+header{height:68px;border-bottom:1px solid var(--rule);gap:10px}
+header img{border-radius:8px;background:white}
+h1{font-size:23px;letter-spacing:-.06em;line-height:1}
+#version,#connection{font:12px/1.5 Consolas,monospace}
+#version{color:var(--red);margin-top:4px}
+#connection{color:var(--muted)}
+h2{font-size:21px;letter-spacing:-.035em;margin:19px 0 7px}
+label,summary{font-size:13px;font-weight:600}
+p{color:var(--muted);margin-bottom:18px}
+select,input:not([type=checkbox]),button{
+  color:inherit;font:inherit;border:1px solid #3b3b40;border-radius:7px;min-height:38px;min-width:0;
+  background:#18181a;padding:8px 11px;text-overflow:ellipsis
+}
+input:not([type=checkbox]),select{flex:1}
+button,.choice,summary,select,input[type=checkbox]{cursor:pointer}
+input[type=checkbox]{accent-color:#ed4641;width:16px;height:16px;margin:0;flex-shrink:0}
+button{font-size:13px;font-weight:600;white-space:nowrap;letter-spacing:-.01em;line-height:1.2}
+button:not(:disabled):hover{background:#28282b;border-color:#747479}
+:is(button,input,summary,select):focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button:disabled,select:disabled{opacity:.47;cursor:default}
+.primary{color:#121214;background:var(--paper);border-color:var(--paper)}
+.primary:not(:disabled):hover{background:#dddcd9;border-color:#dddcd9}
+svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon,.text,.line{background:transparent;border-color:transparent;border-radius:0}
+.icon{padding:7px;margin-left:auto;border-radius:6px}
+#pair>.row{margin-top:7px}
+#code{font:600 19px/1.2 Consolas,monospace;letter-spacing:.15em;height:44px}
+#connect{height:44px;min-width:130px}
+#port{max-width:126px}
+details{margin-top:16px;border-top:1px solid var(--rule);padding:13px 0 17px}
+summary{color:var(--muted)}
+details>.row{margin-top:12px;justify-content:space-between}
+#notice{border-left:2px solid var(--red);font-size:13px;margin:12px 0 5px;padding:5px 0 5px 10px;overflow-wrap:anywhere}
+#notice[data-kind=ok]{border-color:var(--ok)}
+#notice[data-kind=info]{border-color:#777}
+.summary{padding:16px 0 13px;border-bottom:1px solid var(--rule)}
+.row>label:first-child{margin-right:8px}
+.status{justify-content:space-between;font-size:13px;margin-top:13px}
+#running{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#running:before{content:'';border-radius:100%;width:7px;height:7px;background:#888}
+#running[data-on=true]:before{background:var(--ok)}
+#strategy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.counts{flex-wrap:wrap;font-size:12px;color:var(--muted);gap:4px 14px}
+.counts:not(:empty){margin-top:8px}
+#editor,#review{padding-top:14px}
+#domain{display:block;margin:6px 0 4px;width:100%;font-size:16px}
+#membership{min-height:19px;font-size:13px;color:var(--muted)}
+#membership[data-kind=ok]{color:var(--ok)}
+#membership[data-kind=warn],#remove:not(:disabled){color:#ff8582}
+.actions{margin:12px 0 14px}
+.actions button{flex:auto;padding-inline:7px}
+.line{width:100%;justify-content:start;padding:12px 0;border-top:1px solid var(--rule)}
+.line span:last-child{margin-left:auto;font-size:17px}
+.line:not(:disabled):hover,.text:not(:disabled):hover{background:transparent;border-color:transparent;color:var(--red)}
+.line:not(:disabled):hover{border-top-color:var(--rule)}
+.selection{margin:10px 0}
+#review #mode{max-width:100%}
+#review:not([hidden]) ~ footer{min-height:40px}
+#domains{max-height:126px;overflow-y:auto;scrollbar-width:thin;border-block:1px solid var(--rule)}
+.choice{padding:6px 0;font-weight:400;overflow-wrap:anywhere}
+.choice:hover{background:#19191b}
+footer{justify-content:space-between;border-top:1px solid var(--rule);min-height:45px}
+.text{color:var(--muted);font-size:12px;padding:5px 0}

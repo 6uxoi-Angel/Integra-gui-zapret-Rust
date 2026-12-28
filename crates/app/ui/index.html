@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Integra</title>
+  <script>
+    // Apply the persisted theme before the stylesheet loads to avoid a flash
+    // of the wrong theme (dark_accent is the CSS default, needs no class).
+    (function () {
+      try {
+        var v = localStorage.getItem('integra.theme');
+        if (v === 'dark' || v === 'light' || v === 'noir') document.documentElement.classList.add('theme-' + v);
+      } catch (e) { /* private mode etc. */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/workspace.css" />
+</head>
+<body class="pos-top style-full">
+  <section id="launch" aria-labelledby="launch-name" aria-busy="true">
+    <article class="dossier">
+      <div class="dossier-top">
+        <span id="launch-version">INTEGRA</span>
+        <span class="launch-state"><i></i><span id="launch-state" role="status">Запуск</span></span>
+      </div>
+      <div class="dossier-body">
+        <div class="portrait">
+          <img src="icon.png" alt="" width="216" height="216" fetchpriority="high" />
+          <span id="launch-platform">INTEGRA</span>
+        </div>
+        <div class="dossier-main">
+          <div class="dossier-brand"><h1 id="launch-name">Integra</h1><span class="hatch" aria-hidden="true"></span></div>
+          <div class="dossier-sub" id="launch-profile">…</div>
+          <ol id="launch-log" aria-label="Проверки"></ol>
+        </div>
+      </div>
+      <footer>
+        <div id="launch-meter" role="progressbar" aria-label="Прогресс" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+        <div class="dossier-bottom"><span id="launch-action">…</span><strong id="launch-percent">0%</strong></div>
+        <button id="launch-retry" type="button" class="btn ghost" hidden>Повторить запуск</button>
+      </footer>
+    </article>
+  </section>
+  <div id="app" inert>
+    <!-- ══ TAB BAR (taskbar) ══ -->
+    <nav id="taskbar" aria-label="Разделы приложения" data-i18n-aria-label="nav.label">
+      <div class="brand" title="Integra">
+        <img class="brand-logo" src="icon.png" alt="" />
+        <span class="brand-text">
+          <span class="brand-name" data-i18n="app.brand">Integra</span>
+          <span class="brand-version" id="brand-version"></span>
+        </span>
+      </div>
+      <div id="tab-buttons" role="tablist"></div>
+      <div id="tab-indicator" aria-hidden="true"></div>
+    </nav>
+
+    <!-- ══ CONTENT ══ -->
+    <main id="content">
+      <section id="page-dashboard" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <span class="eyebrow" data-i18n="dashboard.workspace"></span>
+            <h2 data-i18n="dashboard.title"></h2>
+            <p class="muted" data-i18n="dashboard.subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn primary" id="btn-add-profile">＋ <span data-i18n="dashboard.add_profile"></span></button>
+            <button type="button" class="btn ghost icon-only help-btn" data-help="dashboard" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+        <div class="component-bar">
+          <button type="button" class="btn ghost" id="btn-system-report" data-i18n="setup.title"></button>
+          <button type="button" class="btn ghost" id="btn-elevate" data-i18n="app.relaunch_admin" hidden></button>
+          <div class="spacer"></div>
+          <button type="button" class="btn ghost install-btn" data-install="zapret" data-i18n="install.zapret"></button>
+          <button type="button" class="btn ghost install-btn" data-install="telegram" data-i18n="install.telegram"></button>
+        </div>
+        <dl class="profile-overview">
+          <div><dt><i class="metric-dot"></i><span data-i18n="dashboard.total"></span></dt><dd id="profiles-total">—</dd></div>
+          <div><dt><i class="metric-dot running"></i><span data-i18n="dashboard.running"></span></dt><dd id="profiles-running">—</dd></div>
+          <div><dt><i class="metric-dot selected"></i><span data-i18n="dashboard.selected_profile"></span></dt><dd id="profile-current">—</dd></div>
+        </dl>
+        <div id="profiles-grid" class="cards-grid"></div>
+      </section>
+
+      <section id="page-apps" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="netmon.title"></h2>
+            <p class="muted" data-i18n="netmon.subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn primary" id="btn-netmon-toggle"></button>
+            <button type="button" class="btn ghost" id="btn-netmon-csv" data-i18n="netmon.export_csv"></button>
+            <button type="button" class="btn ghost icon-only help-btn" data-help="apps" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+
+        <div class="card" id="netmon-controls">
+          <div class="row gap wrap">
+            <label class="field">
+              <span class="field-label" data-i18n="netmon.filter_all"></span>
+              <select id="netmon-filter-mode">
+                <option value="all" data-i18n="netmon.filter_all"></option>
+                <option value="name" data-i18n="netmon.filter_name"></option>
+              </select>
+            </label>
+            <label class="field grow" id="netmon-name-wrap">
+              <span class="field-label" data-i18n="netmon.filter_hint"></span>
+              <input id="netmon-filter-name" placeholder="apex, discord…" />
+            </label>
+            <span id="netmon-state" class="pill"></span>
+          </div>
+        </div>
+
+        <h3 class="section-title" data-i18n="netmon.active_apps"></h3>
+        <p class="muted small" data-i18n="netmon.summary_hint"></p>
+        <div id="netmon-summary" class="cards-grid"></div>
+
+        <h3 class="section-title" data-i18n="netmon.process"></h3>
+        <div class="card table-card">
+          <div class="row gap">
+            <input id="netmon-table-filter" class="grow" data-i18n-placeholder="common.search" />
+            <span id="netmon-count" class="muted small"></span>
+          </div>
+          <div class="table-wrap" id="netmon-table-wrap">
+            <table class="table" id="netmon-table">
+              <thead><tr>
+                <th data-i18n="netmon.process"></th><th>PID</th>
+                <th data-i18n="netmon.proto"></th><th data-i18n="netmon.remote"></th>
+                <th data-i18n="netmon.host"></th><th data-i18n="netmon.hits"></th>
+                <th data-i18n="common.actions"></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-lists" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="lists.title"></h2>
+            <p class="muted" id="lists-source-label"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn ghost icon-only help-btn" data-help="lists" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+        <div class="row gap wrap" id="lists-toolbar">
+          <div class="segmented" id="lists-source-switch">
+            <button data-shared="0" data-i18n="lists.individual"></button>
+            <button data-shared="1" data-i18n="lists.shared"></button>
+          </div>
+          <span class="muted small" data-i18n="lists.shared_hint"></span>
+        </div>
+        <div class="tabs-mini" id="lists-tabs"></div>
+        <div class="card">
+          <div class="row gap wrap">
+            <input id="lists-filter" class="grow" data-i18n-placeholder="lists.filter_placeholder" />
+            <button class="btn ghost" id="btn-lists-remove-selected" data-i18n="lists.remove_selected"></button>
+            <button class="btn ghost" id="btn-lists-replace" data-i18n="lists.edit_all"></button>
+          </div>
+          <div class="table-wrap max-h-96" id="lists-entries-wrap">
+            <table class="table" id="lists-table">
+              <thead><tr><th class="w-8"></th><th>#</th><th data-i18n="common.name"></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="row gap">
+            <span id="lists-count" class="muted small"></span>
+            <span class="grow"></span>
+            <span class="muted small" data-i18n="lists.restart_hint"></span>
+          </div>
+        </div>
+        <div class="card">
+          <label class="field-label" data-i18n="lists.add_entries"></label>
+          <textarea id="lists-add-input" rows="4" data-i18n-placeholder="lists.bulk_placeholder"></textarea>
+          <div class="row gap">
+            <button class="btn primary" id="btn-lists-add" data-i18n="lists.add_entries"></button>
+            <span id="lists-report" class="muted small grow"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-diagnostics" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="diag.title"></h2>
+            <p class="muted" data-i18n="diag.subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn ghost icon-only help-btn" data-help="diagnostics" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+
+        <div class="card" id="bench-card">
+          <h3 class="section-title" data-i18n="bench.title"></h3>
+          <p class="muted small" data-i18n="bench.desc"></p>
+          <div class="row gap wrap">
+            <select id="bench-profile" data-i18n-aria-label="bench.profileLabel" class="min-w-40"></select>
+            <button type="button" class="btn primary" id="btn-bench-start" data-i18n="bench.start"></button>
+            <button type="button" class="btn danger" id="btn-bench-cancel" data-i18n="bench.cancel" hidden></button>
+            <span id="bench-state" class="muted small grow" role="status"></span>
+            <button type="button" class="btn ghost" id="btn-bench-refresh" data-i18n="bench.retryStatus" hidden></button>
+          </div>
+          <div id="bench-progress-bar" class="progress" hidden><div class="progress-fill"></div></div>
+          <div id="bench-summary" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <div class="bench-outcome">
+              <span class="bench-tag" id="bench-label"></span>
+              <strong id="bench-winner"></strong>
+              <span id="bench-context"></span>
+            </div>
+            <dl id="bench-metrics">
+              <div><dt data-i18n="bench.score"></dt><dd id="bench-points"></dd></div>
+              <div><dt data-i18n="bench.checked"></dt><dd id="bench-ratio"></dd></div>
+              <div><dt data-i18n="bench.avg_latency"></dt><dd id="bench-latency"></dd></div>
+            </dl>
+          </div>
+          <p id="bench-restore-error" role="alert" hidden></p>
+          <details id="bench-selection">
+            <summary><span data-i18n="bench.select_strategies"></span> <span id="bench-sel-count" class="muted small"></span></summary>
+            <div class="row gap wrap">
+              <button type="button" class="btn ghost small" id="btn-bench-all" data-i18n="common.all"></button>
+              <button type="button" class="btn ghost small" id="btn-bench-none" data-i18n="bench.none"></button>
+              <div id="bench-strategies" class="row gap wrap"></div>
+            </div>
+          </details>
+          <div id="bench-results" data-i18n-aria-label="bench.details" role="region"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="diag.webTitle"></h3>
+          <div class="row gap wrap">
+            <span class="field-label" data-i18n="diag.kinds"></span>
+            <label class="check"><input type="checkbox" id="k-dns" checked /><span>DNS</span></label>
+            <label class="check"><input type="checkbox" id="k-tcp" checked /><span>TCP</span></label>
+            <label class="check"><input type="checkbox" id="k-tls" checked /><span>TLS</span></label>
+            <label class="check"><input type="checkbox" id="k-http" checked /><span>HTTP</span></label>
+            <span class="grow"></span>
+            <label class="field inline"><span data-i18n="diag.rounds"></span>
+              <input type="number" id="diag-rounds" min="1" max="10" value="2" class="w-16" /></label>
+            <label class="field inline"><span data-i18n="diag.timeout"></span>
+              <input type="number" id="diag-timeout" min="1" max="15" value="4" class="w-16" /></label>
+            <button type="button" class="btn primary" id="btn-diag-run" data-i18n="diag.run"></button>
+          </div>
+          <p class="muted small" data-i18n="diag.tls_note"></p>
+          <div id="diag-site-result-note" class="row gap wrap" hidden>
+            <span class="muted small" data-i18n="bench.sitesOnly"></span>
+            <button type="button" class="btn ghost small" id="btn-go-bench" data-i18n="bench.open"></button>
+          </div>
+        </div>
+        <div id="diag-results" class="cards-grid"></div>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="diag.custom_sites"></h3>
+          <div class="row gap wrap">
+            <input id="diag-site-name" class="w-32" data-i18n-placeholder="common.name" />
+            <input id="diag-site-host" class="grow" placeholder="example.com" />
+            <input type="number" id="diag-site-port" min="1" max="65535" value="443" class="w-24" />
+            <button type="button" class="btn ghost" id="btn-diag-add-site" data-i18n="diag.add_site"></button>
+          </div>
+          <div id="diag-sites-list" class="chips"></div>
+        </div>
+      </section>
+
+      <section id="page-dns" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="dns.title"></h2>
+            <p class="muted" data-i18n="dns.subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn ghost icon-only help-btn" data-help="dns" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="dns.current_title"></h3>
+          <div id="dns-admin-warn" class="muted small" style="color:var(--warning)" hidden></div>
+          <div id="dns-current"><p class="muted small">…</p></div>
+        </div>
+
+        <div class="card">
+          <div class="row gap wrap">
+            <h3 class="section-title grow" data-i18n="dns.bench_title"></h3>
+            <label class="check"><input type="checkbox" id="dns-doh" checked /><span data-i18n="dns.use_doh"></span></label>
+            <button type="button" class="btn primary" id="btn-dns-bench" data-i18n="dns.run_bench"></button>
+            <button type="button" class="btn" id="btn-dns-apply" data-i18n="dns.apply_selected"></button>
+            <button type="button" class="btn danger" id="btn-dns-reset" data-i18n="dns.reset"></button>
+          </div>
+          <span id="dns-bench-state" class="muted small"></span>
+          <div id="dns-results" hidden></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="dns.hosts_title"></h3>
+          <p class="muted small" data-i18n="dns.hosts_desc"></p>
+          <div class="row gap wrap">
+            <button type="button" class="btn primary" id="btn-rbx-find" data-i18n="dns.hosts_analyze"></button>
+            <button type="button" class="btn danger" id="btn-rbx-revert" data-i18n="dns.hosts_revert" hidden></button>
+            <span id="rbx-state" class="muted small grow"></span>
+          </div>
+          <div id="rbx-results"></div>
+          <p class="muted small" style="color:var(--warning)" data-i18n="dns.hosts_note"></p>
+        </div>
+      </section>
+
+      <section id="page-tgproxy" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="tgproxy.title"></h2>
+            <p class="muted" data-i18n="tgproxy.subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn ghost install-btn" data-install="telegram" data-i18n="install.telegram"></button>
+            <button type="button" class="btn ghost icon-only help-btn" data-help="tgproxy" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="row gap wrap">
+            <h3 class="section-title grow" data-i18n="tgproxy.status_title"></h3>
+            <span class="pill run" id="tg-running-badge" hidden></span>
+            <button type="button" class="btn primary" id="btn-tg-start" data-i18n="tgproxy.start"></button>
+            <button type="button" class="btn danger" id="btn-tg-stop" data-i18n="tgproxy.stop" hidden></button>
+          </div>
+          <div class="row gap wrap">
+            <span class="field-label" data-i18n="common.path"></span>
+            <input id="tg-path" class="grow" placeholder="C:\...tg-ws-proxy-main" />
+            <button class="btn ghost" id="btn-tg-browse" data-i18n="profile.choose_folder"></button>
+            <button type="button" class="btn ghost" id="btn-tg-setup" data-i18n="tgproxy.setup"></button>
+          </div>
+          <p class="muted small" id="tg-dir-hint" data-i18n="tgproxy.not_found" hidden></p>
+          <div class="row gap wrap">
+            <span class="field-label" data-i18n="common.version"></span><span id="tg-version" class="muted">—</span>
+            <span class="field-label" data-i18n="tgproxy.venv"></span><span id="tg-venv" class="muted">—</span>
+          </div>
+          <div class="row gap wrap">
+            <span class="field-label" data-i18n="tgproxy.port"></span>
+            <input type="number" id="tg-port" class="w-24" min="1024" max="65535" value="1443" />
+            <span id="tg-port-error" class="muted small" data-i18n="common.port_invalid" hidden></span>
+            <span class="field-label" data-i18n="tgproxy.secret"></span><code id="tg-secret" class="mono"></code>
+          </div>
+          <div class="row gap wrap">
+            <span class="field-label" data-i18n="tgproxy.link"></span>
+            <input id="tg-link" class="grow mono" readonly />
+            <button type="button" class="btn ghost" id="btn-tg-copy" data-i18n="common.copy"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row gap wrap">
+            <h3 class="section-title grow" data-i18n="tgproxy.logs_title"></h3>
+            <button type="button" class="btn ghost" id="btn-tg-logs-refresh" data-i18n="common.refresh"></button>
+          </div>
+          <pre id="tg-logs" class="logs-box"></pre>
+        </div>
+      </section>
+
+      <section id="page-analysis" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="analysis.title"></h2>
+            <p class="muted" data-i18n="analysis.subtitle"></p>
+          </div>
+        </header>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="analysis.check_title"></h3>
+          <p class="muted small" data-i18n="analysis.check_desc"></p>
+          <div class="row gap wrap">
+            <button type="button" class="btn primary" id="btn-netcheck" data-i18n="analysis.check_run"></button>
+            <span id="netcheck-state" class="muted small grow"></span>
+          </div>
+          <div id="netcheck-results"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="analysis.levels_title"></h3>
+          <table class="table">
+            <thead><tr><th data-i18n="analysis.th_level"></th><th data-i18n="analysis.th_filtered"></th><th data-i18n="analysis.th_symptom"></th><th data-i18n="analysis.th_remedy"></th></tr></thead>
+            <tbody>
+              <tr><td><b>1. SNI/Host</b></td><td data-i18n="analysis.levels_r1c2"></td><td data-i18n="analysis.levels_r1c3"></td><td data-i18n="analysis.levels_r1c4"></td></tr>
+              <tr><td data-i18n-html="analysis.levels_r2c1"></td><td data-i18n="analysis.levels_r2c2"></td><td data-i18n="analysis.levels_r2c3"></td><td data-i18n="analysis.levels_r2c4"></td></tr>
+              <tr><td><b>3. IP/CIDR/ASN</b></td><td data-i18n="analysis.levels_r3c2"></td><td data-i18n="analysis.levels_r3c3"></td><td data-i18n="analysis.levels_r3c4"></td></tr>
+            </tbody>
+          </table>
+          <p class="muted small" data-i18n="analysis.levels_note"></p>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="analysis.verdicts_title"></h3>
+          <table class="table">
+            <thead><tr><th data-i18n="analysis.th_verdict"></th><th data-i18n="analysis.th_action"></th></tr></thead>
+            <tbody>
+              <tr><td><b>CLEAN</b></td><td data-i18n="analysis.verdict_clean"></td></tr>
+              <tr><td><b>BLACKLIST</b></td><td data-i18n="analysis.verdict_blacklist"></td></tr>
+              <tr><td><b>FREEZE16K / REGISTRY_SZS</b></td><td data-i18n="analysis.verdict_freeze"></td></tr>
+              <tr><td><b>HARD_WHITELIST / DROP_ALL</b></td><td data-i18n="analysis.verdict_hard"></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="analysis.limits_title"></h3>
+          <ul class="muted small">
+            <li data-i18n="analysis.limits_l1"></li>
+            <li data-i18n="analysis.limits_l2"></li>
+            <li data-i18n="analysis.limits_l3"></li>
+            <li data-i18n="analysis.limits_l4"></li>
+            <li data-i18n="analysis.limits_l5"></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" data-i18n="analysis.legal_title"></h3>
+          <p class="muted small" data-i18n="analysis.legal_note"></p>
+        </div>
+
+        <div id="analysis-full"></div>
+      </section>
+
+      <section id="page-extension" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="extension.title"></h2>
+            <p class="muted" data-i18n="extension.subtitle"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn ghost" id="btn-extension-folder" data-i18n="extension.folder"></button>
+            <button type="button" class="btn ghost icon-only help-btn" data-help="extension" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+        <div class="card center-col">
+          <span id="bridge-state" class="pill big"></span>
+          <div class="row gap wrap center">
+            <button class="btn primary" id="btn-bridge-toggle"></button>
+          </div>
+          <div id="pairing-box" class="pairing-box" hidden>
+            <label class="field-label" data-i18n="extension.pairing_code"></label>
+            <div class="row gap center">
+              <div class="pairing-code" id="pairing-code">······</div>
+              <button type="button" class="btn ghost" id="btn-pair-copy" data-i18n="common.copy"></button>
+            </div>
+            <div class="row gap center">
+              <span class="muted small" id="pairing-expires"></span>
+              <button type="button" class="btn ghost" id="btn-pair-regen" data-i18n="extension.regenerate"></button>
+            </div>
+          </div>
+          <pre class="instructions" id="bridge-instructions"></pre>
+        </div>
+      </section>
+
+      <section id="page-logs" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="logs.title"></h2>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn ghost" id="btn-logs-clear" data-i18n="logs.clear"></button>
+            <button type="button" class="btn ghost" id="btn-logs-export" data-i18n="logs.export"></button>
+            <button type="button" class="btn ghost icon-only help-btn" data-help="logs" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+        <div class="card">
+          <div class="row gap wrap" id="logs-filters">
+            <div class="segmented" id="logs-levels"></div>
+            <label class="check"><input type="checkbox" id="logs-autoscroll" checked /><span data-i18n="logs.autoscroll"></span></label>
+          </div>
+          <div class="logs-wrap max-h-96" id="logs-list"></div>
+        </div>
+      </section>
+
+      <section id="page-settings" class="page" hidden>
+        <header class="page-header">
+          <div>
+            <h2 data-i18n="settings.title"></h2>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn ghost icon-only help-btn" data-help="settings" title="?" data-i18n-aria-label="common.help">?</button>
+          </div>
+        </header>
+        <div id="settings-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ═══ GLOBAL BENCHMARK INDICATOR ═══ -->
+  <div id="bench-global" hidden>
+    <div class="progress" id="bench-global-bar"><div class="progress-fill"></div></div>
+    <span id="bench-global-state"></span>
+    <button type="button" class="btn danger" id="btn-bench-global-cancel" data-i18n="bench.cancel"></button>
+  </div>
+
+  <!-- ══ MODAL ══ -->
+  <div id="modal-backdrop" hidden>
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h3 id="modal-title"></h3>
+      <div id="modal-body"></div>
+      <div id="modal-actions" class="row gap end"></div>
+    </div>
+  </div>
+  <aside id="install-notice" hidden role="status">
+    <div><strong id="install-name"></strong><button type="button" id="install-dismiss" aria-label="Закрыть" hidden>×</button></div>
+    <p id="install-text"></p>
+    <progress id="install-meter" max="100"></progress>
+  </aside>
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- ═══ FIRST-RUN SETUP / COMPONENT CHECK ═══ -->
+  <div id="setup-overlay" hidden>
+    <div class="setup-card">
+      <h3 id="setup-title"></h3>
+      <p class="muted small" id="setup-subtitle"></p>
+      <div id="setup-list"></div>
+      <div class="row gap end" style="margin-top:16px">
+        <button class="btn primary" id="setup-continue"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n-data.js"></script>
+  <script src="js/launch.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

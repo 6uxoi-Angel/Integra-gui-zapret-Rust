@@ -1,0 +1,12 @@
+/target
+/dist
+.idea/
+**/*.rs.bk
+Cargo.lock.bak
+/ui-dist
+*.log
+/crates/app/gen/
+**/target/
+.vs/
+Thumbs.db
+.DS_Store

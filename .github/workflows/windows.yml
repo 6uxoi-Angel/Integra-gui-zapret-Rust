@@ -1,0 +1,32 @@
+name: Integra for Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test UI and Rust, then build
+        shell: pwsh
+        run: ./check-windows.ps1
+      - name: Collect UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Integra-UI
+          path: target/screenshots/*.png
+          if-no-files-found: warn
+      - name: Collect Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Integra-Windows-x64
+          path: target/release/integra-app.exe
+          if-no-files-found: error
