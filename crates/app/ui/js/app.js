@@ -495,7 +495,9 @@ async function refreshProfiles() {
   await loadStrategies(profiles, revision);
   if (revision !== profileRevision) return;
   state.profiles = profiles;
+  const activeChanged = state.config.active_profile !== cfg.active_profile;
   state.config.active_profile = cfg.active_profile;
+  if (activeChanged && !state.bench.running) document.getElementById('bench-profile').value = '';
   renderProfiles();
   renderBenchProfileSelect();
   if (state.lastActive !== cfg.active_profile || state.lastCount !== profiles.length) {

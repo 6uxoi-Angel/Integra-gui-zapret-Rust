@@ -262,3 +262,8 @@ html.theme-noir {
   #bench-results .bench-row { grid-template-columns: 34px minmax(0, 1fr); gap: 5px 12px; }
   #bench-results .lat, #bench-results .bench-bar { grid-column: 2; }
 }
+
+#page-analysis .table { table-layout: fixed; }
+#page-analysis .table :is(td, th) { white-space: normal; overflow-wrap: anywhere; max-width: none; }
+#page-analysis :is(pre, code, .doc) { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+#page-analysis .doc { white-space: normal; }
